@@ -1,4 +1,4 @@
-# YoruteraTool v2.0.0
+# YoruteraTool
 
 Minecraft 統合版（Bedrock）向けの、サーバーメンバー用ツールサイトです。
 公開URL：https://yoruteraoperations.github.io/YoruteraTool/
@@ -19,6 +19,27 @@ Minecraft 統合版（Bedrock）向けの、サーバーメンバー用ツール
 | アイテムID検索（アドオン） | `toolPages/searchAddonItemID.html` | 自作アドオンのID検索 |
 | バイオームID検索 | `toolPages/searchBiomeID.html` | /locate biome 用 |
 | NPC用コマンド生成 | `toolPages/convertItemCommand.html` | アイテム交換・換金用 |
+| コンポーネント付与コマンド生成 | `toolPages/componentItemCommand.html` | give / replaceitem にコンポーネントを付ける |
+
+## コンポーネント付与コマンド生成
+
+- `/give` と `/replaceitem entity` のコマンドを、次の4種類のコンポーネントを自由に組み合わせて生成します。
+  - `minecraft:keep_on_death`（死亡時に保持）
+  - `minecraft:item_lock`（`lock_in_inventory` / `lock_in_slot` から択一）
+  - `minecraft:can_destroy` / `minecraft:can_place_on`（ブロックIDを複数登録。アドベンチャーモードでのみ有効。0件なら出力しない）
+- 出力は1行。JSONは空白なしで、キーの順は `can_destroy` → `can_place_on` → `item_lock` → `keep_on_death` に固定しています。
+- 入力：コマンド種別、対象（@p/@s/@a/@r/任意）、アイテムID、個数（1〜32767、65以上で注意表示）、データ値（0〜32767）、replaceitem のときだけスロットと番号（hotbar 0〜8、inventory 0〜26、防具・手は0固定）。
+- データ値の「1回で壊れる耐久値にする」で素材を選ぶと「最大耐久−1」が入ります（金32／木59／石131／銅190／鉄250／ダイヤ1561／ネザライト2031／ハサミ238／火打石と打ち金64）。
+  - 値は統合版の最大耐久です（2026-10-13 に再確認）。統合版にはバグ（MCPE-176713）があり、実際には最大耐久より1回多く使えます（例：木のシャベルは59で60回）。ページの表の下にもこの注意を書いています。
+  - 銅は Minecraft Wiki の Durability ページでは 191 と書かれていますが、これは統合版で使える回数です。最大耐久は 190 なので、190 を使っています。
+- 「先頭に / を付ける」をOFFにするとコマンドブロック用になります。
+- 任意入力の対象に空白が入っている場合（`@` で始まらず、`"` で囲まれていないとき）は自動で `"` で囲みます。
+- 入力候補（アイテムID・ブロックID）は `toolPages/componentItemData.js` を使います。これは `_build/build_component_item_data.py` が `searchItemID.html`（バニラ）と `searchAddonItemID.html`（アドオン）のデータからIDと名前だけを抜き出して作る自動生成ファイルです。アイテムID検索のデータを更新したら、次で再生成してください。
+
+```
+cd _build
+python build_component_item_data.py
+```
 
 ## アイテムID検索（バニラ）
 
@@ -91,6 +112,8 @@ python build_page.py
 
 ## バックアップ
 
+- `_backup/before_durability_fix/`：2026-10-13 の耐久値表修正前の `componentItemCommand.html`・`README.md`
+- `_backup/before_component_item_command/`：2026-10-13 のコンポーネント付与コマンド生成の追加前の `index.html`・`README.md`
 - `_backup/before_v26_50_update/`：2026-10-03 の更新前の一式（index.html、common.css、toolPages、addonItems.csv、_build のスクリプト類）
 - `_backup/before_group_layout/`、`_backup/index_before_circle.html`：それ以前の退避分
 
@@ -106,3 +129,12 @@ python build_page.py
 ### 2026-10-03（修正）
 - 塗りつぶしのつながり判定を「周囲8マス」から「上下左右の4マス」に変更（ピクセルエディタ16・装備・スキンすべて）。ひし形・円・斜めの線で囲んだ内側からはみ出さないようにした。
 - トップの作成ツールの並びを「ピクセルエディタ16x16 → 64x32 → 64x64 → テキストエディタ → 円ジェネレーター」に変更。
+
+### 2026-10-13
+- 「コンポーネント付与コマンド生成」（`toolPages/componentItemCommand.html`）を新規追加し、トップの command グループにカードを追加。
+- 入力候補用データ `toolPages/componentItemData.js` と生成スクリプト `_build/build_component_item_data.py` を追加。
+
+### 2026-10-13（耐久値表の修正）
+- コンポーネント付与コマンド生成の耐久値表とデータ値の補助に「銅（最大耐久190 → 1回で壊れる値189）」を追加（石と鉄の間）。
+- 耐久値表の下に、統合版では最大耐久より1回多く使える場合がある旨の注意を追加。既存の表の数値と計算式（最大耐久−1）は変更なし。
+- バックアップ：`_backup/before_durability_fix/`（変更前の `componentItemCommand.html`・`README.md`）

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>コンポーネント付与コマンド生成 — yoruteraTool</title>
+  <link rel="stylesheet" href="../common.css">
+  <link rel="icon" type="image/png" href="../images/favicon_circle_180.png">
+  <link rel="apple-touch-icon" href="../images/favicon_circle_180.png">
+  <style>
+    /* このページ専用のスタイル（common.css は変更しない） */
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+    }
+
+    .choice-row label,
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 400;
+      font-size: 0.9rem;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .choice-row code,
+    .check-label code {
+      color: var(--color-text-muted);
+      font-size: 0.8rem;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      accent-color: var(--color-main);
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+
+    select {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--color-sub);
+      border-radius: 6px;
+      background: var(--color-base);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--color-text);
+      max-width: 100%;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--color-main);
+      box-shadow: 0 0 0 2px rgba(103, 167, 125, 0.25);
+    }
+
+    input[type="text"]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    input[type="text"].is-error {
+      border-color: var(--color-accent1);
+    }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .inline-row input[type="text"] {
+      flex: 1 1 10rem;
+      min-width: 0;
+      width: auto;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 1rem;
+    }
+
+    .sub-field {
+      margin-top: 0.5rem;
+    }
+
+    .sub-field label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    /* 入力欄の近くに出すエラー・注意 */
+    .field-msg {
+      margin-top: 0.3rem;
+      font-size: 0.78rem;
+      display: none;
+    }
+
+    .field-msg.show {
+      display: block;
+    }
+
+    .field-msg.error {
+      color: var(--color-accent1);
+    }
+
+    .field-msg.notice {
+      color: #9a7a12;
+    }
+
+    /* コンポーネントのブロック */
+    .comp {
+      border: 1px solid var(--color-sub);
+      border-radius: 6px;
+      padding: 0.75rem 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .comp:last-child {
+      margin-bottom: 0;
+    }
+
+    .comp.on {
+      border-color: var(--color-main);
+      background: #f7fbf8;
+    }
+
+    .comp-body {
+      margin-top: 0.65rem;
+      padding-left: 1.35rem;
+    }
+
+    .comp-body[hidden] {
+      display: none;
+    }
+
+    .comp-note {
+      font-size: 0.75rem;
+      color: var(--color-accent1);
+      margin-top: 0.4rem;
+    }
+
+    /* ブロックIDのチップ */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+      min-height: 0.5rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--color-sub);
+      border: 1px solid var(--color-main);
+      border-radius: 999px;
+      padding: 0.15rem 0.3rem 0.15rem 0.65rem;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+
+    .chip button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      line-height: 1;
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chip button:hover {
+      background: var(--color-accent1);
+      color: #fff;
+    }
+
+    .chips-empty {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    /* 使い方ガイド */
+    .guide h3 {
+      font-size: 0.85rem;
+      margin: 1rem 0 0.4rem;
+    }
+
+    .guide h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .guide ul {
+      padding-left: 1.2rem;
+      font-size: 0.82rem;
+    }
+
+    .guide li {
+      margin-bottom: 0.25rem;
+    }
+
+    .guide p {
+      font-size: 0.82rem;
+    }
+
+    .dur-table {
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 0.4rem;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .dur-table th,
+    .dur-table td {
+      border: 1px solid var(--color-sub);
+      padding: 0.3rem 0.55rem;
+      text-align: left;
+    }
+
+    .dur-table th {
+      background: var(--color-main);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .dur-table td.num {
+      text-align: right;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    @media (max-width: 600px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .comp-body {
+        padding-left: 0;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .site-bar {
+        font-size: 0.85rem;
+        padding: 0.5rem 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-bar">
+    <span>YoruteraTool — componentItemCommand</span>
+    <a href="../index.html" class="home-button">HOME</a>
+  </div>
+  <div class="wrap">
+    <h1>コンポーネント付与コマンド</h1>
+    <p class="lead"><code>give</code> / <code>replaceitem</code> で、死亡時に保持・アイテムロック・破壊できるブロック・設置できるブロックを自由に組み合わせたコマンドを生成します。</p>
+
+    <div class="card">
+      <h2>パラメータ</h2>
+
+      <div class="field">
+        <label>① コマンド種別 <span class="en">(Command)</span></label>
+        <div class="choice-row">
+          <label><input type="radio" name="cmdType" value="give" checked /> give</label>
+          <label><input type="radio" name="cmdType" value="replaceitem" /> replaceitem</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="targetSel">② 対象 <span class="en">(Target)</span></label>
+        <div class="inline-row">
+          <select id="targetSel">
+            <option value="@p">@p（最も近いプレイヤー）</option>
+            <option value="@s">@s（実行者）</option>
+            <option value="@a">@a（全プレイヤー）</option>
+            <option value="@r">@r（ランダム）</option>
+            <option value="custom">任意入力</option>
+          </select>
+          <input type="text" id="targetCustom" autocomplete="off" placeholder="例: Steve / @a[tag=YoruteraOP]" hidden />
+        </div>
+        <p class="field-msg error" id="targetMsg"></p>
+      </div>
+
+      <div class="field" id="slotField" hidden>
+        <label for="slotSel">スロット <span class="en">(Slot)</span>（replaceitem のみ）</label>
+        <div class="inline-row">
+          <select id="slotSel">
+            <option value="slot.hotbar">slot.hotbar（ホットバー 0〜8）</option>
+            <option value="slot.inventory">slot.inventory（インベントリ 0〜26）</option>
+            <option value="slot.armor.head">slot.armor.head（頭）</option>
+            <option value="slot.armor.chest">slot.armor.chest（胴）</option>
+            <option value="slot.armor.legs">slot.armor.legs（脚）</option>
+            <option value="slot.armor.feet">slot.armor.feet（足）</option>
+            <option value="slot.weapon.mainhand">slot.weapon.mainhand（利き手）</option>
+            <option value="slot.weapon.offhand">slot.weapon.offhand（オフハンド）</option>
+          </select>
+        </div>
+        <div class="sub-field">
+          <label for="slotNum">スロット番号 <span id="slotRange"></span></label>
+          <input type="text" id="slotNum" inputmode="numeric" autocomplete="off" value="0" />
+        </div>
+        <p class="field-msg error" id="slotMsg"></p>
+      </div>
+
+      <div class="field">
+        <label for="itemId">③ アイテムID <span class="en">(Item ID)</span></label>
+        <input type="text" id="itemId" list="itemIdList" autocomplete="off" placeholder="例: iron_pickaxe（minecraft: は省略可）" />
+        <p class="field-msg error" id="itemMsg"></p>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="count">④ 個数 <span class="en">(Amount)</span></label>
+          <input type="text" id="count" inputmode="numeric" autocomplete="off" value="1" />
+          <p class="field-msg error" id="countMsg"></p>
+          <p class="field-msg notice" id="countNotice"></p>
+        </div>
+        <div class="field">
+          <label for="dataVal">⑤ データ値 <span class="en">(Data)</span></label>
+          <input type="text" id="dataVal" inputmode="numeric" autocomplete="off" value="0" />
+          <p class="field-msg error" id="dataMsg"></p>
+          <div class="sub-field">
+            <label for="durSel">1回で壊れる耐久値にする</label>
+            <select id="durSel">
+              <option value="">素材を選ぶと入力されます</option>
+              <option value="32">金（32 → 31）</option>
+              <option value="59">木（59 → 58）</option>
+              <option value="131">石（131 → 130）</option>
+              <option value="190">銅（190 → 189）</option>
+              <option value="250">鉄（250 → 249）</option>
+              <option value="1561">ダイヤ（1561 → 1560）</option>
+              <option value="2031">ネザライト（2031 → 2030）</option>
+              <option value="238">ハサミ（238 → 237）</option>
+              <option value="64">火打石と打ち金（64 → 63）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>コンポーネント（複数選択可）</h2>
+
+      <div class="comp" id="compKeep">
+        <label class="check-label"><input type="checkbox" id="useKeep" /> 死亡時に保持 <code>minecraft:keep_on_death</code></label>
+      </div>
+
+      <div class="comp" id="compLock">
+        <label class="check-label"><input type="checkbox" id="useLock" /> アイテムロック <code>minecraft:item_lock</code></label>
+        <div class="comp-body" id="lockBody" hidden>
+          <div class="choice-row">
+            <label><input type="radio" name="lockMode" value="lock_in_inventory" checked /> lock_in_inventory（捨てられない）</label>
+            <label><input type="radio" name="lockMode" value="lock_in_slot" /> lock_in_slot（スロット固定）</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp" id="compDestroy">
+        <label class="check-label"><input type="checkbox" id="useDestroy" /> 破壊できるブロック <code>minecraft:can_destroy</code></label>
+        <div class="comp-body" id="destroyBody" hidden>
+          <div class="inline-row">
+            <input type="text" id="destroyInput" list="itemIdList" autocomplete="off" placeholder="ブロックIDを入力して追加" />
+            <button type="button" class="btn-primary" id="destroyAdd">追加</button>
+          </div>
+          <p class="field-msg error" id="destroyMsg"></p>
+          <div class="chips" id="destroyChips"></div>
+          <p class="comp-note">※ アドベンチャーモードでのみ有効です。</p>
+        </div>
+      </div>
+
+      <div class="comp" id="compPlace">
+        <label class="check-label"><input type="checkbox" id="usePlace" /> 設置できるブロック <code>minecraft:can_place_on</code></label>
+        <div class="comp-body" id="placeBody" hidden>
+          <div class="inline-row">
+            <input type="text" id="placeInput" list="itemIdList" autocomplete="off" placeholder="ブロックIDを入力して追加" />
+            <button type="button" class="btn-primary" id="placeAdd">追加</button>
+          </div>
+          <p class="field-msg error" id="placeMsg"></p>
+          <div class="chips" id="placeChips"></div>
+          <p class="comp-note">※ アドベンチャーモードでのみ有効です。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="output-head">
+        <h2>生成コマンド</h2>
+        <button type="button" class="copy" id="copyBtn">コピー</button>
+      </div>
+      <pre class="cmd" id="cmdOut"></pre>
+      <div class="sub-field">
+        <label class="check-label"><input type="checkbox" id="useSlash" checked /> 先頭に <code>/</code> を付ける（OFFでコマンドブロック用）</label>
+      </div>
+      <p class="hint">全角で入力した英数字は半角に自動変換されます。入力を変えるとすぐに再生成されます。</p>
+      <p class="warn" id="warnMsg"></p>
+    </div>
+
+    <div class="card guide">
+      <h2>使い方ガイド</h2>
+
+      <h3>コンポーネント</h3>
+      <ul>
+        <li><code>keep_on_death</code>：死亡してもインベントリに残ります。</li>
+        <li><code>item_lock</code>：<code>lock_in_inventory</code> は捨てられず、インベントリの外へ出せなくなります。<code>lock_in_slot</code> はそのスロットから動かせなくなります。</li>
+        <li><code>can_destroy</code>：アドベンチャーモードで、登録したブロックだけ壊せるようになります。</li>
+        <li><code>can_place_on</code>：アドベンチャーモードで、登録したブロックの上にだけ設置できるようになります。</li>
+      </ul>
+
+      <h3>データ値と耐久値</h3>
+      <p>ツール・防具ではデータ値は<strong>ダメージ量（減った耐久値）</strong>として扱われます。「最大耐久 − 1」にすると、残り耐久1（1回使うと壊れる）状態で渡せます。</p>
+      <table class="dur-table">
+        <thead>
+          <tr><th>素材・アイテム</th><th>最大耐久</th><th>1回で壊れる値</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>金</td><td class="num">32</td><td class="num">31</td></tr>
+          <tr><td>木</td><td class="num">59</td><td class="num">58</td></tr>
+          <tr><td>石</td><td class="num">131</td><td class="num">130</td></tr>
+          <tr><td>銅</td><td class="num">190</td><td class="num">189</td></tr>
+          <tr><td>鉄</td><td class="num">250</td><td class="num">249</td></tr>
+          <tr><td>ダイヤ</td><td class="num">1561</td><td class="num">1560</td></tr>
+          <tr><td>ネザライト</td><td class="num">2031</td><td class="num">2030</td></tr>
+          <tr><td>ハサミ</td><td class="num">238</td><td class="num">237</td></tr>
+          <tr><td>火打石と打ち金</td><td class="num">64</td><td class="num">63</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">※ 表はツール（つるはし・斧・シャベル・クワ・剣）の値です。防具は部位ごとに耐久値が異なります。</p>
+      <p class="hint">※ 統合版では、表の最大耐久より1回分多く使用できる場合があります（例：木のシャベルは最大耐久59ですが、60回使えます）。1回で確実に壊したい場合は、テストワールドで動作を確認してください。</p>
+
+      <h3>注意</h3>
+      <p>コンポーネントの書式や挙動はアップデートで変わる可能性があります。使う前に実機（テストワールド）で動作を確認してください。</p>
+    </div>
+  </div>
+
+  <datalist id="itemIdList"></datalist>
+
+  <footer>
+    <p>© 2026 Yorutera Operations</p>
+  </footer>
+
+  <script src="componentItemData.js"></script>
+  <script>
+    (function () {
+      // 数値の範囲
+      var COUNT_MIN = 1;
+      var COUNT_MAX = 32767;
+      var STACK_MAX = 64; // これを超えたら注意表示
+      var DATA_MIN = 0;
+      var DATA_MAX = 32767;
+      var SLOT_RANGES = {
+        "slot.hotbar": 8,
+        "slot.inventory": 26
+      }; // ここにないスロットは番号0固定
+      var COPY_FEEDBACK_MS = 2000;
+
+      // ID に使える文字（名前空間付きも可）
+      var ID_PATTERN = /^[A-Za-z0-9_.\-]+(:[A-Za-z0-9_.\-]+)?$/;
+
+      var MSG_EMPTY = "（アイテムIDを入力してください）";
+      var MSG_ERROR = "（入力エラーがあります。赤字の項目を確認してください）";
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      /** 全角英数字・記号・スペースを半角へ（FF01–FF5E、全角スペース） */
+      function toHalfWidth(str) {
+        if (!str) return "";
+        return str
+          .replace(/　/g, " ")
+          .replace(/[！-～]/g, function (ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+          });
+      }
+
+      function normalizeOnInput(el) {
+        var start = el.selectionStart;
+        var end = el.selectionEnd;
+        var before = el.value;
+        var after = toHalfWidth(before);
+        if (before !== after) {
+          el.value = after;
+          if (start != null && end != null) {
+            el.setSelectionRange(start, end);
+          }
+        }
+      }
+
+      function radioValue(name) {
+        var el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : "";
+      }
+
+      /** 欄の下にメッセージを出す（空文字で消す） */
+      function setMsg(msgId, text, inputId) {
+        var el = $(msgId);
+        el.textContent = text;
+        el.classList.toggle("show", !!text);
+        if (inputId && el.classList.contains("error")) {
+          $(inputId).classList.toggle("is-error", !!text);
+        }
+      }
+
+      /** 整数文字列を検査して数値を返す。不正なら null */
+      function parseIntInRange(str, min, max) {
+        if (!/^\d+$/.test(str)) return null;
+        var n = parseInt(str, 10);
+        if (n < min || n > max) return null;
+        return n;
+      }
+
+      // ---- 入力候補（datalist） ----
+      function fillDatalist() {
+        var list = window.YT_COMPONENT_ITEM_IDS;
+        if (!list || !list.length) return;
+        var frag = document.createDocumentFragment();
+        list.forEach(function (row) {
+          var opt = document.createElement("option");
+          opt.value = row[0];
+          if (row[1]) opt.label = row[1];
+          frag.appendChild(opt);
+        });
+        $("itemIdList").appendChild(frag);
+      }
+
+      // ---- ブロックIDのチップ（can_destroy / can_place_on） ----
+      var blockLists = { destroy: [], place: [] };
+
+      /** 重複判定用に minecraft: を外して小文字化 */
+      function blockKey(id) {
+        return id.toLowerCase().replace(/^minecraft:/, "");
+      }
+
+      function renderChips(kind) {
+        var box = $(kind + "Chips");
+        box.innerHTML = "";
+        var list = blockLists[kind];
+        if (!list.length) {
+          var empty = document.createElement("span");
+          empty.className = "chips-empty";
+          empty.textContent = "まだ登録されていません（0件のときは出力されません）";
+          box.appendChild(empty);
+          return;
+        }
+        list.forEach(function (id, idx) {
+          var chip = document.createElement("span");
+          chip.className = "chip";
+          var text = document.createElement("span");
+          text.textContent = id;
+          var del = document.createElement("button");
+          del.type = "button";
+          del.textContent = "×";
+          del.setAttribute("aria-label", id + " を削除");
+          del.addEventListener("click", function () {
+            blockLists[kind].splice(idx, 1);
+            renderChips(kind);
+            refresh();
+          });
+          chip.appendChild(text);
+          chip.appendChild(del);
+          box.appendChild(chip);
+        });
+      }
+
+      function addBlock(kind) {
+        var input = $(kind + "Input");
+        var msgId = kind + "Msg";
+        var id = toHalfWidth(input.value).trim();
+        if (!id) {
+          setMsg(msgId, "ブロックIDを入力してください。", kind + "Input");
+          return;
+        }
+        if (!ID_PATTERN.test(id)) {
+          setMsg(msgId, "ブロックIDに使えない文字（空白など）が含まれています。", kind + "Input");
+          return;
+        }
+        var key = blockKey(id);
+        var dup = blockLists[kind].some(function (v) {
+          return blockKey(v) === key;
+        });
+        if (dup) {
+          setMsg(msgId, "「" + id + "」は登録済みです。", kind + "Input");
+          return;
+        }
+        blockLists[kind].push(id);
+        input.value = "";
+        setMsg(msgId, "", kind + "Input");
+        renderChips(kind);
+        refresh();
+      }
+
+      // ---- 表示の切り替え ----
+      function updateVisibility() {
+        var isReplace = radioValue("cmdType") === "replaceitem";
+        $("slotField").hidden = !isReplace;
+
+        $("targetCustom").hidden = $("targetSel").value !== "custom";
+
+        var slot = $("slotSel").value;
+        var slotNum = $("slotNum");
+        if (Object.prototype.hasOwnProperty.call(SLOT_RANGES, slot)) {
+          slotNum.disabled = false;
+          $("slotRange").textContent = "（0〜" + SLOT_RANGES[slot] + "）";
+        } else {
+          slotNum.disabled = true;
+          slotNum.value = "0";
+          $("slotRange").textContent = "（このスロットは0固定）";
+        }
+
+        [
+          ["useKeep", "compKeep", null],
+          ["useLock", "compLock", "lockBody"],
+          ["useDestroy", "compDestroy", "destroyBody"],
+          ["usePlace", "compPlace", "placeBody"]
+        ].forEach(function (c) {
+          var on = $(c[0]).checked;
+          $(c[1]).classList.toggle("on", on);
+          if (c[2]) $(c[2]).hidden = !on;
+        });
+      }
+
+      // ---- 対象 ----
+      function getTarget() {
+        if ($("targetSel").value !== "custom") return $("targetSel").value;
+        var t = toHalfWidth($("targetCustom").value).trim();
+        if (!t) return "";
+        // 空白を含むプレイヤー名は "" で囲む（セレクターと囲み済みはそのまま）
+        if (/\s/.test(t) && t.charAt(0) !== "@" && t.charAt(0) !== '"') {
+          t = '"' + t + '"';
+        }
+        return t;
+      }
+
+      // ---- コンポーネントJSON（キー順固定・空白なし） ----
+      function buildComponents() {
+        var parts = [];
+        if ($("useDestroy").checked && blockLists.destroy.length) {
+          parts.push('"minecraft:can_destroy":{"blocks":' + JSON.stringify(blockLists.destroy) + "}");
+        }
+        if ($("usePlace").checked && blockLists.place.length) {
+          parts.push('"minecraft:can_place_on":{"blocks":' + JSON.stringify(blockLists.place) + "}");
+        }
+        if ($("useLock").checked) {
+          parts.push('"minecraft:item_lock":{"mode":' + JSON.stringify(radioValue("lockMode")) + "}");
+        }
+        if ($("useKeep").checked) {
+          parts.push('"minecraft:keep_on_death":{}');
+        }
+        return parts.length ? "{" + parts.join(",") + "}" : "";
+      }
+
+      // ---- コマンド生成 ----
+      function buildCommand() {
+        var hasError = false;
+        var cmdType = radioValue("cmdType");
+
+        // 対象
+        var target = getTarget();
+        if (!target) {
+          setMsg("targetMsg", "対象を入力してください。", "targetCustom");
+          hasError = true;
+        } else {
+          setMsg("targetMsg", "", "targetCustom");
+        }
+
+        // アイテムID
+        var item = toHalfWidth($("itemId").value).trim();
+        var itemEmpty = !item;
+        if (itemEmpty) {
+          setMsg("itemMsg", "", "itemId");
+          hasError = true;
+        } else if (!ID_PATTERN.test(item)) {
+          setMsg("itemMsg", "アイテムIDに使えない文字（空白など）が含まれています。", "itemId");
+          hasError = true;
+        } else {
+          setMsg("itemMsg", "", "itemId");
+        }
+
+        // 個数
+        var count = parseIntInRange(toHalfWidth($("count").value).trim(), COUNT_MIN, COUNT_MAX);
+        if (count === null) {
+          setMsg("countMsg", "個数は " + COUNT_MIN + "〜" + COUNT_MAX + " の整数で入力してください。", "count");
+          setMsg("countNotice", "");
+          hasError = true;
+        } else {
+          setMsg("countMsg", "", "count");
+          setMsg("countNotice", count > STACK_MAX ? "※ 1スタックの上限（通常64）を超えています。複数スタックに分かれるか、アイテムによっては受け取れない場合があります。" : "");
+        }
+
+        // データ値
+        var data = parseIntInRange(toHalfWidth($("dataVal").value).trim(), DATA_MIN, DATA_MAX);
+        if (data === null) {
+          setMsg("dataMsg", "データ値は " + DATA_MIN + "〜" + DATA_MAX + " の整数で入力してください。", "dataVal");
+          hasError = true;
+        } else {
+          setMsg("dataMsg", "", "dataVal");
+        }
+
+        // スロット（replaceitem のみ）
+        var slot = $("slotSel").value;
+        var slotNum = 0;
+        if (cmdType === "replaceitem" && !$("slotNum").disabled) {
+          var max = SLOT_RANGES[slot];
+          slotNum = parseIntInRange(toHalfWidth($("slotNum").value).trim(), 0, max);
+          if (slotNum === null) {
+            setMsg("slotMsg", "スロット番号は 0〜" + max + " の整数で入力してください。", "slotNum");
+            hasError = true;
+          } else {
+            setMsg("slotMsg", "", "slotNum");
+          }
+        } else {
+          setMsg("slotMsg", "", "slotNum");
+        }
+
+        if (hasError) {
+          // アイテムID未入力だけのときは案内文、それ以外はエラー表示
+          var onlyEmpty = itemEmpty && !document.querySelector(".field-msg.error.show");
+          return { ok: false, text: onlyEmpty ? MSG_EMPTY : MSG_ERROR };
+        }
+
+        var tokens;
+        if (cmdType === "replaceitem") {
+          tokens = ["replaceitem", "entity", target, slot, String(slotNum), item, String(count), String(data)];
+        } else {
+          tokens = ["give", target, item, String(count), String(data)];
+        }
+        var comps = buildComponents();
+        if (comps) tokens.push(comps);
+
+        var line = tokens.join(" ");
+        if ($("useSlash").checked) line = "/" + line;
+        return { ok: true, text: line };
+      }
+
+      var lastResult = { ok: false, text: "" };
+
+      function refresh() {
+        updateVisibility();
+        lastResult = buildCommand();
+        var out = $("cmdOut");
+        out.textContent = lastResult.text;
+        out.style.opacity = lastResult.ok ? "" : "0.7";
+      }
+
+      // ---- イベント ----
+      ["targetCustom", "itemId", "count", "dataVal", "slotNum"].forEach(function (id) {
+        var el = $(id);
+        el.addEventListener("input", function () {
+          normalizeOnInput(el);
+          refresh();
+        });
+        el.addEventListener("blur", function () {
+          normalizeOnInput(el);
+          refresh();
+        });
+      });
+
+      ["destroyInput", "placeInput"].forEach(function (id) {
+        var el = $(id);
+        el.addEventListener("input", function () {
+          normalizeOnInput(el);
+        });
+      });
+
+      ["destroy", "place"].forEach(function (kind) {
+        $(kind + "Add").addEventListener("click", function () {
+          addBlock(kind);
+        });
+        $(kind + "Input").addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.isComposing) {
+            e.preventDefault();
+            addBlock(kind);
+          }
+        });
+        renderChips(kind);
+      });
+
+      document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function (el) {
+        el.addEventListener("change", refresh);
+      });
+
+      ["targetSel", "slotSel"].forEach(function (id) {
+        $(id).addEventListener("change", refresh);
+      });
+
+      // 耐久値の補助：素材を選ぶと「最大耐久−1」を入力
+      $("durSel").addEventListener("change", function () {
+        var max = parseInt(this.value, 10);
+        if (!isNaN(max)) {
+          $("dataVal").value = String(max - 1);
+        }
+        this.value = "";
+        refresh();
+      });
+
+      $("copyBtn").addEventListener("click", function () {
+        if (!lastResult.ok) return;
+        var text = lastResult.text;
+        var btn = $("copyBtn");
+        navigator.clipboard.writeText(text).then(
+          function () {
+            btn.textContent = "コピーしました";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = "コピー";
+              btn.classList.remove("copied");
+            }, COPY_FEEDBACK_MS);
+          },
+          function () {
+            btn.textContent = "コピー失敗";
+            setTimeout(function () {
+              btn.textContent = "コピー";
+            }, COPY_FEEDBACK_MS);
+          }
+        );
+      });
+
+      fillDatalist();
+      refresh();
+    })();
+  </script>
+</body>
+</html>
