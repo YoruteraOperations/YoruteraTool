@@ -7,6 +7,23 @@
   --color-accent3: #4a8fb7;
   --color-text: #2d3436;
   --color-text-muted: #636e72;
+
+  /* ── 近未来テーマ用：メインカラーの派生色（別系統の色相は追加しない） ── */
+  --color-main-dark:  #4f8862;                  /* 枠線・ホバー文字・フォーカス枠 */
+  --color-main-light: #8cc0a0;                  /* ホバー時の明るい状態・細いハイライト */
+  --color-main-line:  rgba(103, 167, 125, 0.45); /* パネル・カードの細いライン */
+  --color-main-glow:  rgba(103, 167, 125, 0.30); /* 控えめな発光（影） */
+  --color-main-grid:  rgba(103, 167, 125, 0.07); /* 背景グリッド線 */
+
+  /* トグル OFF 時の落ち着いたグレー */
+  --color-switch-off:        #c9cfcc;
+  --color-switch-off-border: #b3bab7;
+
+  /* 見出しの英数字用フォント（日本語は後続のフォントで表示される） */
+  --font-display: "Rajdhani", "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+
+  --radius-panel: 10px;
+  --transition-fast: 0.2s ease;
 }
 
 *,

@@ -104,6 +104,31 @@ python build_page.py
 - 縦横の線だけでなく、ひし形・円・斜めの線（1マス幅）で閉じた枠も、外へはみ出さずに内側だけを塗れます。
 - 斜めにだけ接している同じ色のマスは、別の範囲として扱います（一緒には塗られません）。
 
+## デザイン（共通CSS）
+
+- `common.css`：色の変数と共通部品のスタイル。全ページが最初に読み込みます。
+- `theme.css`：近未来テーマとスイッチ型トグル。各ページ固有の `<style>` より**後**に読み込み、見た目だけを上書きします（JSや機能には関与しません）。
+- 配色はメイン `--color-main: #67a77d`・ベース `--color-base: #f2efe7` を固定とし、装飾に使う補助色はメインカラーの派生色のみです。
+
+| 変数 | 値 | 用途 |
+|---|---|---|
+| `--color-main-dark` | `#4f8862` | 見出し文字・ボタン枠・フォーカス枠・コピーボタン |
+| `--color-main-light` | `#8cc0a0` | ヘッダー／フッターの細いライン、カードのホバー時ライン |
+| `--color-main-line` | `rgba(103,167,125,0.45)` | カード・パネルの細い枠線 |
+| `--color-main-glow` | `rgba(103,167,125,0.30)` | 控えめな発光（影） |
+| `--color-main-grid` | `rgba(103,167,125,0.07)` | 背景のグリッド線（24px） |
+| `--color-switch-off` / `-border` | `#c9cfcc` / `#b3bab7` | トグル OFF 時のグレー |
+
+- 見出し・ヘッダー・表の見出しの英数字は Google Fonts の **Rajdhani** を使います（日本語は従来のフォントで表示。読み込めない環境では従来フォントに戻るだけで動作は同じ）。本文・入力欄・数値表示は従来のフォントのままです。
+- ピクセルエディタのキャンバス・カラーピッカー・パレット・プレビュー、テキストエディタの看板プレビューとカラーパレット、円ジェネレーターの描画（JSの `COLORS`）にはスタイルを当てていません。
+- 警告の赤（`--color-accent1`）など機能的な色は変更していません。
+
+### スイッチ型トグル
+
+- `<input type="checkbox" class="switch" role="switch">` の見た目をCSSで変えています（`checked` / `change` はそのまま動きます）。
+- 直後に `<span class="switch-state">`（または直後の `<label>` 内）を置くと ON / OFF の文字が出ます。
+- 対象：コンポーネント付与コマンド生成の5か所（`useKeep` / `useLock` / `useDestroy` / `usePlace` / `useSlash`）、ピクセルエディタ3種の「グリッド線を表示」（`gridToggle`。装備・スキンは `pixelEditorCore.js` 内のテンプレート）。
+
 ## デバッグ・確認方法
 
 - ローカルで確認するときは、このフォルダで `python -m http.server 8765` を実行し、`http://localhost:8765/` を開きます（ファイルを直接開いても動きます）。
@@ -112,6 +137,7 @@ python build_page.py
 
 ## バックアップ
 
+- `_backup/20261020_0946_before_toggle_design/`：2026-10-20 のトグル化・デザイン更新前の一式（index.html、common.css、README.md、toolPages の HTML・pixelEditorCore.css/js。比較用に componentItemData.js も同梱）
 - `_backup/before_durability_fix/`：2026-10-13 の耐久値表修正前の `componentItemCommand.html`・`README.md`
 - `_backup/before_component_item_command/`：2026-10-13 のコンポーネント付与コマンド生成の追加前の `index.html`・`README.md`
 - `_backup/before_v26_50_update/`：2026-10-03 の更新前の一式（index.html、common.css、toolPages、addonItems.csv、_build のスクリプト類）
@@ -138,3 +164,10 @@ python build_page.py
 - コンポーネント付与コマンド生成の耐久値表とデータ値の補助に「銅（最大耐久190 → 1回で壊れる値189）」を追加（石と鉄の間）。
 - 耐久値表の下に、統合版では最大耐久より1回多く使える場合がある旨の注意を追加。既存の表の数値と計算式（最大耐久−1）は変更なし。
 - バックアップ：`_backup/before_durability_fix/`（変更前の `componentItemCommand.html`・`README.md`）
+
+### 2026-10-20（トグル化・デザイン更新）
+- チェックボックス6か所（コンポーネント付与コマンド生成5か所・ピクセルエディタ3種のグリッド線）を、ON/OFF表示付きのスイッチ型トグルに変更（`role="switch"`、タップ領域 縦44px）。
+- `theme.css` を新規追加し、全ページで読み込み。背景のごく薄いグリッド線、カード・パネルの細いライン、控えめな発光、角丸の統一、0.2秒のトランジションを追加。
+- 装飾用の黄（見出し下線・フォーカス枠）と青（コピーボタン）、コマンド表示の左ラインの赤を、メインカラーの派生色に変更。
+- `common.css` に派生色・フォントの変数を追加。メイン／ベースカラー、JSの処理、生成されるコマンド・出力PNGは変更なし（変更前後で同じ操作の出力が一致することを確認済み）。
+- バックアップ：`_backup/20261020_0946_before_toggle_design/`

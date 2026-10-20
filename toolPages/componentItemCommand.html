@@ -256,6 +256,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="../theme.css">
 </head>
 <body>
   <div class="site-bar">
@@ -353,11 +354,11 @@
       <h2>コンポーネント（複数選択可）</h2>
 
       <div class="comp" id="compKeep">
-        <label class="check-label"><input type="checkbox" id="useKeep" /> 死亡時に保持 <code>minecraft:keep_on_death</code></label>
+        <label class="check-label"><input type="checkbox" id="useKeep" class="switch" role="switch" /><span class="switch-state" aria-hidden="true"></span><span class="switch-text">死亡時に保持 <code>minecraft:keep_on_death</code></span></label>
       </div>
 
       <div class="comp" id="compLock">
-        <label class="check-label"><input type="checkbox" id="useLock" /> アイテムロック <code>minecraft:item_lock</code></label>
+        <label class="check-label"><input type="checkbox" id="useLock" class="switch" role="switch" /><span class="switch-state" aria-hidden="true"></span><span class="switch-text">アイテムロック <code>minecraft:item_lock</code></span></label>
         <div class="comp-body" id="lockBody" hidden>
           <div class="choice-row">
             <label><input type="radio" name="lockMode" value="lock_in_inventory" checked /> lock_in_inventory（捨てられない）</label>
@@ -367,7 +368,7 @@
       </div>
 
       <div class="comp" id="compDestroy">
-        <label class="check-label"><input type="checkbox" id="useDestroy" /> 破壊できるブロック <code>minecraft:can_destroy</code></label>
+        <label class="check-label"><input type="checkbox" id="useDestroy" class="switch" role="switch" /><span class="switch-state" aria-hidden="true"></span><span class="switch-text">破壊できるブロック <code>minecraft:can_destroy</code></span></label>
         <div class="comp-body" id="destroyBody" hidden>
           <div class="inline-row">
             <input type="text" id="destroyInput" list="itemIdList" autocomplete="off" placeholder="ブロックIDを入力して追加" />
@@ -380,7 +381,7 @@
       </div>
 
       <div class="comp" id="compPlace">
-        <label class="check-label"><input type="checkbox" id="usePlace" /> 設置できるブロック <code>minecraft:can_place_on</code></label>
+        <label class="check-label"><input type="checkbox" id="usePlace" class="switch" role="switch" /><span class="switch-state" aria-hidden="true"></span><span class="switch-text">設置できるブロック <code>minecraft:can_place_on</code></span></label>
         <div class="comp-body" id="placeBody" hidden>
           <div class="inline-row">
             <input type="text" id="placeInput" list="itemIdList" autocomplete="off" placeholder="ブロックIDを入力して追加" />
@@ -400,7 +401,7 @@
       </div>
       <pre class="cmd" id="cmdOut"></pre>
       <div class="sub-field">
-        <label class="check-label"><input type="checkbox" id="useSlash" checked /> 先頭に <code>/</code> を付ける（OFFでコマンドブロック用）</label>
+        <label class="check-label"><input type="checkbox" id="useSlash" class="switch" role="switch" checked /><span class="switch-state" aria-hidden="true"></span><span class="switch-text">先頭に <code>/</code> を付ける（OFFでコマンドブロック用）</span></label>
       </div>
       <p class="hint">全角で入力した英数字は半角に自動変換されます。入力を変えるとすぐに再生成されます。</p>
       <p class="warn" id="warnMsg"></p>

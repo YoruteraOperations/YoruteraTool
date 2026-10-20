@@ -153,8 +153,8 @@
           </div>
 
           <div class="toggle-row" style="margin-top:0.7rem;">
-            <input type="checkbox" id="gridToggle" checked>
-            <label for="gridToggle" style="margin:0;font-weight:400;cursor:pointer;">グリッド線を表示</label>
+            <input type="checkbox" id="gridToggle" class="switch" role="switch" checked>
+            <label for="gridToggle" style="margin:0;font-weight:400;cursor:pointer;"><span class="switch-state" aria-hidden="true"></span>グリッド線を表示</label>
           </div>
         </div>
       </div>

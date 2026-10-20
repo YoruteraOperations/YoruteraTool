@@ -1,0 +1,405 @@
+/* ============================================================
+   YoruteraTool 近未来テーマ ＋ スイッチ型トグル
+   - 各ページ固有の <style> より「後」に読み込み、見た目だけを上書きする
+   - 色は common.css の変数（メイン #67a77d / ベース #f2efe7 とその派生色）のみ使用
+   - キャンバス・カラーパレット・プレビュー・円の配置表示には一切スタイルを当てない
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap");
+
+/* ── 背景：ベースカラーの上に、メインカラーをごく薄くしたグリッド線 ── */
+body {
+  background-color: var(--color-base);
+  background-image:
+    linear-gradient(var(--color-main-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-main-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── ヘッダー・フッター：細い発光ライン ── */
+.site-bar {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--color-main-light);
+  box-shadow: 0 2px 12px var(--color-main-glow);
+}
+
+footer {
+  border-top: 1px solid var(--color-main-light);
+  box-shadow: 0 -2px 12px var(--color-main-glow);
+}
+
+.home-button {
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.home-button:hover,
+.home-button:focus-visible {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+}
+
+/* ── 見出し ── */
+h1,
+.tools-index-title,
+.tools-index-group-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+}
+
+.card h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-main-dark);
+  /* 黄色の下線 → メインカラーの細いライン（左側だけ濃い） */
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--color-main) 0, var(--color-main) 3rem, var(--color-main-line) 3rem, transparent 100%) 1;
+}
+
+.output-head h2 {
+  border: none;
+  border-image: none;
+}
+
+/* ── パネル・カード：細いライン＋わずかな半透明＋統一した角丸 ── */
+.card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--color-main-line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 2px 10px rgba(103, 167, 125, 0.10);
+}
+
+.search-panel {
+  border: 1px solid var(--color-main-line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 4px 18px rgba(103, 167, 125, 0.12);
+}
+
+/* ── フォーカス表示（黄色 → メインカラーの濃い派生色） ── */
+.home-button:focus-visible,
+.tools-index-card:focus-visible {
+  outline: 2px solid var(--color-main-dark);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-main-dark);
+  outline-offset: 2px;
+}
+
+/* ── 入力欄・select：フォーカス時に控えめな発光 ── */
+input[type="text"],
+select,
+textarea {
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-main);
+  box-shadow: 0 0 0 2px var(--color-main-glow), 0 0 10px var(--color-main-glow);
+}
+
+/* ── ボタン ── */
+.btn-primary,
+button.copy {
+  border: 1px solid var(--color-main-dark);
+  border-radius: 6px;
+  transition: filter var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), transform 0.05s;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible,
+button.copy:hover,
+button.copy:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-main-glow), 0 0 12px var(--color-main-glow);
+}
+
+/* コピーボタン：青 → メインカラーの濃い派生色（コピー完了時はメインカラー） */
+button.copy {
+  background: var(--color-main-dark);
+}
+
+button.copy.copied {
+  background: var(--color-main);
+  box-shadow: 0 0 12px var(--color-main-glow);
+}
+
+.copy-btn {
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.copy-btn:hover {
+  box-shadow: 0 0 8px var(--color-main-glow);
+}
+
+/* ピクセルエディタ・円ジェネレーターの小ボタン・ツールボタン（.danger の赤は機能色なので維持） */
+.mini-btn,
+.tool-btn {
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.mini-btn:hover,
+.tool-btn:hover {
+  box-shadow: 0 0 0 1px var(--color-main-line), 0 0 8px var(--color-main-glow);
+}
+
+.mini-btn.danger:hover {
+  box-shadow: none;
+}
+
+.tool-btn.active,
+.mini-btn.on {
+  border-color: var(--color-main-dark);
+  box-shadow: 0 0 0 1px var(--color-main-dark), 0 0 10px var(--color-main-glow);
+}
+
+/* 円ジェネレーターの切替（ラジオ）：フォーカス枠の色だけ変更 */
+.seg {
+  border-radius: 6px;
+}
+
+.seg span {
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.seg input:focus-visible + span {
+  outline: 2px solid var(--color-main-dark);
+}
+
+/* ── コマンド表示：左の赤ライン → メインカラー（文字色・背景は現状維持） ── */
+pre.cmd {
+  border-left: 4px solid var(--color-main);
+  box-shadow: inset 0 0 0 1px rgba(103, 167, 125, 0.25);
+}
+
+/* ── 検索結果テーブル ── */
+.results-table {
+  border: 1px solid var(--color-main-line);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.results-table th {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.idle-hint {
+  border-radius: var(--radius-panel);
+}
+
+/* ── コンポーネント付コマンド生成：ON のブロックを控えめに発光 ── */
+.comp {
+  border-radius: 8px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.comp.on {
+  box-shadow: 0 0 0 1px var(--color-main-line), 0 0 10px var(--color-main-glow);
+}
+
+/* ── テキストエディタ：リボンの枠（パレット・エディタ・プレビュー部分は対象外） ── */
+#ribbon {
+  border: 1px solid var(--color-main-line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 2px 10px rgba(103, 167, 125, 0.10);
+}
+
+/* パレットのツールチップを切らないよう overflow は使わず、タブ帯の角だけ丸める */
+.ribbon-tabs {
+  border-radius: calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px) 0 0;
+}
+
+.ribbon-tab {
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sb {
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.sb.active {
+  box-shadow: 0 0 8px var(--color-main-glow);
+}
+
+#statusbar {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/* ── トップページ：ツールカード ── */
+.tools-index-divider {
+  height: 2px;
+  border: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--color-main) 18%, var(--color-main) 82%, transparent 100%);
+  box-shadow: 0 0 8px var(--color-main-glow);
+}
+
+.tools-index-card {
+  position: relative;
+  border: 1px solid var(--color-main-line);
+  border-radius: 12px;
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+/* カード上辺の細い発光ライン */
+.tools-index-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-main);
+  box-shadow: 0 0 6px var(--color-main-glow);
+  transition: left var(--transition-fast), right var(--transition-fast), background-color var(--transition-fast);
+}
+
+.tools-index-card:hover,
+.tools-index-card:focus-visible {
+  border-color: var(--color-main-dark);
+  box-shadow: 0 0 0 1px var(--color-main-dark), 0 6px 18px var(--color-main-glow);
+}
+
+.tools-index-card:hover::before,
+.tools-index-card:focus-visible::before {
+  left: 8%;
+  right: 8%;
+  background: var(--color-main-light);
+}
+
+.tools-index-card-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   スイッチ型トグル
+   - <input type="checkbox" class="switch" role="switch"> の見た目だけを変える
+   - JS の .checked / change イベントはそのまま動く
+   - 直後の .switch-state（または直後の label 内の .switch-state）に ON / OFF を表示
+   ============================================================ */
+
+/* タップ領域：縦 44px 程度 */
+.check-label,
+.toggle-row {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check-label {
+  gap: 0.55rem;
+}
+
+/* ラベル文言はひとまとまりの文章として折り返す（スマホ幅で1文字ずつ縦に潰れないように） */
+.check-label > .switch-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toggle-row > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+}
+
+input[type="checkbox"].switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border: 1px solid var(--color-switch-off-border);
+  border-radius: 999px;
+  background: var(--color-switch-off);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* つまみ */
+input[type="checkbox"].switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(45, 52, 54, 0.3);
+  transition: transform var(--transition-fast);
+}
+
+input[type="checkbox"].switch:checked {
+  background: var(--color-main);
+  border-color: var(--color-main-dark);
+  box-shadow: 0 0 8px var(--color-main-glow);
+}
+
+input[type="checkbox"].switch:checked::before {
+  transform: translateX(20px);
+}
+
+input[type="checkbox"].switch:focus-visible {
+  outline: 2px solid var(--color-main-dark);
+  outline-offset: 3px;
+}
+
+input[type="checkbox"].switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input[type="checkbox"].switch:disabled + .switch-state,
+input[type="checkbox"].switch:disabled + label {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ON / OFF 表記（色だけに頼らない） */
+.switch-state {
+  display: inline-block;
+  min-width: 2.1em;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.switch-state::before {
+  content: "OFF";
+}
+
+input[type="checkbox"].switch:checked + .switch-state,
+input[type="checkbox"].switch:checked + label > .switch-state {
+  color: var(--color-main-dark);
+}
+
+input[type="checkbox"].switch:checked + .switch-state::before,
+input[type="checkbox"].switch:checked + label > .switch-state::before {
+  content: "ON";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"].switch,
+  input[type="checkbox"].switch::before,
+  .tools-index-card,
+  .tools-index-card::before {
+    transition: none;
+  }
+}
