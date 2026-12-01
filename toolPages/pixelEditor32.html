@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ピクセルエディタ 32×32 — yoruteraTool</title>
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="pixelEditorCore.css">
+  <link rel="icon" type="image/png" href="../images/favicon_circle_180.png">
+  <link rel="apple-touch-icon" href="../images/favicon_circle_180.png">
+  <style>
+    /* 32×32 は下敷き（部位の位置）を使わないため、下敷きの切り替えボタンを出さない */
+    #guideBtn { display: none; }
+  </style>
+  <link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+  <div class="site-bar">
+    <span>YoruteraTool — pixelEditor 32</span>
+    <a href="../index.html" class="home-button">HOME</a>
+  </div>
+
+  <div class="wrap pixel-wrap">
+    <h1>テクスチャ エディタ 32×32</h1>
+    <p class="lead">32×32px の高解像度テクスチャを作成できます。マスをクリック（タップ）して塗り、透過PNGとして保存できます。</p>
+    <div id="editorRoot"></div>
+  </div>
+
+  <footer>
+    <p>© 2026 Yorutera Operations</p>
+  </footer>
+
+  <script src="pixelEditorCore.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      // 共通処理（pixelEditorCore.js）にサイズだけを渡す。下敷き・サンプルは使わない
+      PixelEditorCore.init({
+        root: document.getElementById("editorRoot"),
+        width: 32,
+        height: 32,
+        fileName: "my_texture_32",
+        guides: [],
+        samples: []
+      });
+    })();
+  </script>
+</body>
+</html>
